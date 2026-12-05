@@ -55,6 +55,10 @@ Model files should be cached persistently on the user's disk through browser-med
 
 Local-first does not mean zero network use: authentication and initial model downloads may require connectivity. Do not silently fall back to remote inference.
 
+## Personas and user stories
+
+Use the [shared persona catalogue and initial acceptance stories](docs/personas.md). Preserve cross-project identities and stable IDs; define BiscuitBox-specific roles without inventing contradictory biographies. Expand the named stories into implementation and validation records as the prototype develops.
+
 ## First prototype
 
 The first milestone is to prove the interaction paradigm, not to recreate all of ComfyUI.
