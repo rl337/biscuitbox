@@ -40,7 +40,16 @@ The intended experience is a web page capable of ComfyUI-like creative workflows
 
 Target relatively small models around 2B parameters as a starting point, not a hard limit. Actual peak memory, activations, auxiliary models and hardware capabilities matter more than parameter counts. User experience takes priority over raw inference speed.
 
-Use Spiro's browser runtime as it becomes available, with WebAssembly and WebGPU where supported. Plan for CPU fallback and explicit unsupported-capability states. Allow users to authenticate to Hugging Face and download models they are entitled to access. Verify OAuth scopes, gated model access, CORS and browser compatibility. Use least-privilege credentials and avoid exposing tokens to unrelated Biscuits or logging them.
+Use Spiro's browser runtime as it becomes available, with WebAssembly and WebGPU where supported. Plan for CPU fallback and explicit unsupported-capability states. 
+
+### Spiro adapter and model acquisition
+
+BiscuitBox's Spiro integration owns Hugging Face authentication and model acquisition. Spiro consumes cached model artifacts through a storage interface; it should not need Hugging Face credentials or implement provider-specific login flows.
+
+- **Anonymous downloads:** Public, ungated models must work without an account or login. Download model files directly using HTTPS streaming chunks, with HTTP Range requests for resumable downloads where supported. Do not attach credentials to anonymous requests.
+- **Authorized downloads:** For private or gated models requiring authorization, the adapter initiates Hugging Face OAuth with the necessary least-privilege scopes, obtains the user's authorization, and performs authenticated downloads of artifacts the user is entitled to access. Handle gated access approval, token expiry and denied access explicitly. Never attempt to bypass access controls.
+- Both paths use the same chunked download pipeline, persistent cache, integrity checks, progress events, cancellation and retry behavior. Pin model revisions and validate range responses before resuming; fall back to streaming a full response when byte ranges are unavailable. Verify OAuth scopes, CORS, redirects and browser compatibility during implementation. Keep credentials out of logs, unrelated Biscuits and Spiro; avoid forwarding authorization headers to untrusted redirect targets.
+- Coordinate downloads across tabs so the same artifact is not downloaded multiple times. Report bytes transferred, total size when known, throughput and estimated time remaining to the activity window. Pass complete, verified artifacts to Spiro for model loading. Authentication must not be a prerequisite for launching BiscuitBox or using anonymous models.
 
 Model files should be cached persistently on the user's disk through browser-mediated storage, preferably OPFS, with optional user-authorized directory access where supported. Account for quotas, eviction, interrupted downloads and integrity verification. Stream large downloads rather than buffering the entire model in RAM. Native filesystem access is not assumed. Spiro manages loading, unloading and hardware allocation independently from whether a model is cached on disk. BiscuitBox presents the associated status and failures.
 
@@ -64,6 +73,7 @@ The first milestone is to prove the interaction paradigm, not to recreate all of
 - Voice and typed commands share the same routing semantics.
 - Two same-origin tabs show the same application state and queue; one command executes once.
 - A second tab does not independently start microphone capture or load duplicate models.
+- Public, ungated model acquisition works without login; protected model acquisition requires explicit authorization. Both paths stream chunks to persistent storage, support cancellation and report download progress; test range resumption and fallback using controlled fixtures.
 - Errors, unsupported browser features and uncertain estimates are visible and understandable.
 - Unit and browser integration tests cover routing, lifecycle transitions, ordering, cancellation, multi-tab behavior and recovery.
 - Document how to run the prototype and distinguish implemented capabilities from planned ones.
