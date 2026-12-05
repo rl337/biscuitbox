@@ -1,2 +1,75 @@
-# PyScadX
-Python OpenSCAD exporter
+# BiscuitBox
+
+A browser-native, voice-driven application environment for interacting with work while it is happening.
+
+BiscuitBox is an OS-style application host. Its applications are called **Biscuits**. The initial motivation is local multimodal AI creation, but the host and command buses must be useful for non-AI applications too.
+
+## Product vision
+
+Most applications make people submit a request, wait, and then interact again. BiscuitBox should allow people to continue directing work while it executes. A microphone button enables a live voice control channel: spoken instructions are transcribed, interpreted, and dispatched or queued while existing work continues. Typed and graphical controls use the same command interfaces.
+
+The activity window is front and center, not a spinner or an incidental progress bar. It shows what was understood, what is queued, what is executing, meaningful intermediate results, failures and estimated remaining time in seconds when an estimate is available. Long operations are acceptable; an unresponsive or opaque experience is not. Never invent precise progress estimates.
+
+## Architectural boundaries
+
+- **BiscuitBox Desktop:** OS-style launcher, optional windowed desktop, application registration and lifecycle, system-level command bus, microphone ownership, speech/intent routing, cross-application commands and shared session coordination.
+- **Biscuits:** Independently registered applications, each with its own UI, state, command vocabulary, command bus, task queue and activity events. A Biscuit may eventually run standalone in its own host. Applications should not depend on desktop window layout.
+- **Spiro:** Separate inference engine, not part of BiscuitBox. Handles model execution, hardware and memory management, model lifecycle and structured inference events. BiscuitBox consumes its API; it owns human interaction, workflow semantics and presentation. Do not implement a second inference engine here.
+
+Desktop commands (open an app), app commands (change a prompt), and cross-app commands (send an image to another app) are distinct. Route by explicit target or well-defined active-app context; surface ambiguity instead of silently dispatching to the wrong app.
+
+## Duplex interaction
+
+Keep the main UI thread responsive. Use asynchronous workers and message passing for expensive processing. The command channel must remain available while work is running, including when inference is slow.
+
+Commands should carry IDs, targets, structured arguments, timestamps and correlation IDs. Define typed lifecycle events for acceptance, queueing, start, progress, intermediate output, completion, failure and cancellation. Track dependencies and ordering; allow queued work to be inspected, amended or cancelled. High-priority stop requests should bypass ordinary queued work. Running inference may only be interruptible at supported safe points; acknowledge requests promptly and report the actual state. Do not assume arbitrary mid-inference mutation or preemption is possible.
+
+Voice is a desktop-level service, enabled explicitly with visible recording state and permission handling. Local speech recognition and lightweight intent interpretation are intended to coexist with other inference work where hardware permits. Distinguish conversational speech from executable commands; show the interpreted command and provide correction or confirmation when ambiguous or consequential. Keep text entry as an equivalent control path.
+
+## One session, multiple tabs
+
+V1 supports one logical BiscuitBox session per browser profile and origin, with multiple tabs rendering the same desktop and application state. Opening a second tab should not unexpectedly create a second set of applications, queues, model loads or microphone streams.
+
+Use an authoritative session coordinator and synchronized views. Investigate SharedWorker, BroadcastChannel and Web Locks, with capability detection and a suitable fallback. Worker/GPU support and ownership must be tested rather than assumed. Coordinate microphone ownership, command deduplication and execution ownership. Closing one view should not interrupt work when another remains, where supported; explicitly handle owner loss and recovery. Persist recoverable state and reconcile unfinished work without pretending browser execution survives all tabs closing.
+
+Independent concurrent desktops, cross-origin synchronization and cross-device synchronization are deferred.
+
+## Local multimodal inference
+
+The intended experience is a web page capable of ComfyUI-like creative workflows without a separate inference server or mandatory native installation. Images, audio and video are first-class; LLMs are supporting tools rather than the center of the product.
+
+Target relatively small models around 2B parameters as a starting point, not a hard limit. Actual peak memory, activations, auxiliary models and hardware capabilities matter more than parameter counts. User experience takes priority over raw inference speed.
+
+Use Spiro's browser runtime as it becomes available, with WebAssembly and WebGPU where supported. Plan for CPU fallback and explicit unsupported-capability states. Allow users to authenticate to Hugging Face and download models they are entitled to access. Verify OAuth scopes, gated model access, CORS and browser compatibility. Use least-privilege credentials and avoid exposing tokens to unrelated Biscuits or logging them.
+
+Model files should be cached persistently on the user's disk through browser-mediated storage, preferably OPFS, with optional user-authorized directory access where supported. Account for quotas, eviction, interrupted downloads and integrity verification. Stream large downloads rather than buffering the entire model in RAM. Native filesystem access is not assumed. Spiro manages loading, unloading and hardware allocation independently from whether a model is cached on disk. BiscuitBox presents the associated status and failures.
+
+Local-first does not mean zero network use: authentication and initial model downloads may require connectivity. Do not silently fall back to remote inference.
+
+## First prototype
+
+The first milestone is to prove the interaction paradigm, not to recreate all of ComfyUI.
+
+1. Build a browser desktop with an application launcher, one example Biscuit and a prominent live activity window.
+2. Define the desktop and application command bus contracts and an asynchronous execution adapter.
+3. Implement a deterministic simulated long-running task that emits progress and intermediate results, supports cancellation, and leaves the UI responsive.
+4. Add typed commands and a microphone-driven transcription/intent adapter. Use a clearly labelled mock where real local models or Spiro interfaces are unavailable; do not present mocks as real inference.
+5. Implement the single-session, multi-tab architecture and verify command deduplication, state mirroring, ownership and tab closure behavior.
+6. Integrate one small real local model through Spiro when its browser API permits. Expand to multimodal workflows only after the interaction contract is demonstrated.
+
+### Acceptance criteria
+
+- A long-running operation does not freeze the interface or prevent new commands.
+- Users can see accepted, queued and running work, inspect intermediate results, and cancel supported operations.
+- Voice and typed commands share the same routing semantics.
+- Two same-origin tabs show the same application state and queue; one command executes once.
+- A second tab does not independently start microphone capture or load duplicate models.
+- Errors, unsupported browser features and uncertain estimates are visible and understandable.
+- Unit and browser integration tests cover routing, lifecycle transitions, ordering, cancellation, multi-tab behavior and recovery.
+- Document how to run the prototype and distinguish implemented capabilities from planned ones.
+
+## Implementation guidance
+
+Choose the browser framework and tooling after inspecting Spiro's available interfaces and relevant browser constraints. Keep the UI, session coordinator, command protocol, application SDK, voice adapters and inference adapters modular. Avoid coupling the command bus to any model provider or one particular UI framework. Start with explicit interfaces and tests; prefer a small working vertical slice over a large speculative framework.
+
+This repository is a clean-slate project brief. No implementation is implied by this README.
