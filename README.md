@@ -59,16 +59,28 @@ Local-first does not mean zero network use: authentication and initial model dow
 
 Use the [shared persona catalogue and initial acceptance stories](docs/personas.md). Preserve cross-project identities and stable IDs; define BiscuitBox-specific roles without inventing contradictory biographies. Expand the named stories into implementation and validation records as the prototype develops.
 
+## First Biscuit: Chatbot
+
+The first real application is a simple local chatbot, inspired by the existing Spiro chatbot demonstration and its [text completion story](https://github.com/rl337/spiro/blob/main/docs/stories/010-llm-text-completions.md). Keep the initial application text-to-text; image, audio and video creation are later Biscuits.
+
+- Provide a conversation view, text composer, send/stop controls, model selection and a visible activity window. Own conversation history in the Biscuit and use Spiro's supported session/completion interface through the adapter.
+- Start with a supported small public model (approximately 2B parameters or smaller). Demonstrate anonymous acquisition, cached reuse, loading, streaming output where the runtime supports it, cancellation and explicit errors. Validate browser compatibility rather than assuming the existing native GGUF example works in WebAssembly.
+- While a response is generating, the composer and command bus remain responsive. Permit users to queue a follow-up or stop generation; do not silently mutate the active prompt. Serialize dependent chat turns and associate each response with its originating command.
+- Mirror the conversation, activity and queue across same-origin tabs without duplicate inference. Voice control can use the shared desktop service when ready; it is not required for the initial text-only vertical slice.
+- Alice owns the simple first-use experience, Wayne the demonstrable local inference lifecycle, and Fangore the integration contract. Use BB-001, BB-002, BB-003, BB-006, BB-009 and BB-010 as starting acceptance stories.
+
+The Spiro draft social post is an intended UX reference; inspect it when available before choosing visual details. The documented Spiro CLI is the verified functional reference, not a prescribed browser UI.
+
 ## First prototype
 
 The first milestone is to prove the interaction paradigm, not to recreate all of ComfyUI.
 
-1. Build a browser desktop with an application launcher, one example Biscuit and a prominent live activity window.
+1. Build a browser desktop with an application launcher, the Chatbot Biscuit as the first application, and a prominent live activity window.
 2. Define the desktop and application command bus contracts and an asynchronous execution adapter.
 3. Implement a deterministic simulated long-running task that emits progress and intermediate results, supports cancellation, and leaves the UI responsive.
 4. Add typed commands and a microphone-driven transcription/intent adapter. Use a clearly labelled mock where real local models or Spiro interfaces are unavailable; do not present mocks as real inference.
 5. Implement the single-session, multi-tab architecture and verify command deduplication, state mirroring, ownership and tab closure behavior.
-6. Integrate one small real local model through Spiro when its browser API permits. Expand to multimodal workflows only after the interaction contract is demonstrated.
+6. Integrate one small real local chat model through Spiro when its browser API permits. Expand to multimodal workflows only after the chatbot interaction contract is demonstrated.
 
 ### Acceptance criteria
 
