@@ -69,6 +69,16 @@ Local-first does not mean zero network use: authentication and initial model dow
 
 Use the [shared persona catalogue and initial acceptance stories](docs/personas.md). Preserve cross-project identities and stable IDs; define BiscuitBox-specific roles without inventing contradictory biographies. Expand the named stories into implementation and validation records as the prototype develops.
 
+## Shared model residency and inference batching
+
+Multiple Biscuits in one logical desktop should be able to use the same loaded model simultaneously without duplicating its weights. The shared BiscuitBox Spiro adapter coordinates model acquisition and submits independent inference requests to a common runtime; Spiro owns resident model handles, scheduling, memory budgets and actual batching.
+
+- Identify compatible resident models by verified artifact identity/revision, quantization, backend/device and execution configuration, rather than display name or Biscuit identity. Reuse the same resident weights across Biscuits and tabs where compatible. Keep per-request/session state (including conversation history, KV caches, sampling settings, random seeds and outputs) isolated; sharing weights does not mean sharing context.
+- Allow multiple independent requests for a resident model to be outstanding concurrently. Where Spiro supports compatible batching, coalesce them into a batch or use continuous batching for token generation. Route streamed outputs, progress, errors and cancellation to the originating Biscuit, session and command ID. Different shapes, modalities or runtime configurations may require separate batches or serial execution.
+- Use a bounded scheduling delay, fairness across Biscuits and memory-aware admission control. Do not hold an interactive request indefinitely waiting for a batch to fill. Prefer responsiveness over throughput; use unbatched execution if batching is unavailable, incompatible or would exceed resource budgets. Cancel one request without cancelling unrelated requests where supported.
+- Reference-count active model users and in-flight work; do not unload weights while another Biscuit needs them. Allow Spiro to retain idle weights within its resource budget and evict them safely under pressure. Report shared residency and queue/batch activity through structured events without exposing other Biscuits' private inputs.
+- Prototype with two independent chatbot Biscuit instances using one model. Verify a single resident weight allocation (using runtime instrumentation, not merely one cached download), independent contexts and correctly routed outputs, cancellation isolation, fairness and safe release. Measure batching latency and memory overhead against serial reuse. If the browser backend lacks batching or shared residency, report that limitation explicitly and record the needed Spiro API capability; do not implement a competing inference scheduler inside BiscuitBox.
+
 ## First Biscuit: Chatbot
 
 The first real application is a simple local chatbot, inspired by the existing Spiro chatbot demonstration and its [text completion story](https://github.com/rl337/spiro/blob/main/docs/stories/010-llm-text-completions.md). Keep the initial application text-to-text; image, audio and video creation are later Biscuits.
