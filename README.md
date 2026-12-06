@@ -132,4 +132,4 @@ The first milestone is to prove the interaction paradigm, not to recreate all of
 
 Choose the browser framework and tooling after inspecting Spiro's available interfaces and relevant browser constraints. Keep the UI, session coordinator, command protocol, application SDK, voice adapters and inference adapters modular. Avoid coupling the command bus to any model provider or one particular UI framework. Start with explicit interfaces and tests; prefer a small working vertical slice over a large speculative framework.
 
-This repository is a clean-slate project brief. No implementation is implied by this README.
+Phase 0 scaffolding (pnpm monorepo, Vite + TypeScript host, SDK/adapters/chatbot packages, CI, and a labelled temporary UI) lives in-tree. See [docs/development.md](docs/development.md) for how to run it. The temporary host UI is not a production skin and must not invent a competing skin contract.
