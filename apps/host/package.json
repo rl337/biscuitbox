@@ -1,0 +1,22 @@
+{
+  "name": "@biscuitbox/host",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -p tsconfig.json --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@biscuitbox/adapters": "workspace:*",
+    "@biscuitbox/chatbot": "workspace:*",
+    "@biscuitbox/sdk": "workspace:*"
+  },
+  "devDependencies": {
+    "jsdom": "^26.1.0",
+    "vite": "^7.2.4"
+  }
+}

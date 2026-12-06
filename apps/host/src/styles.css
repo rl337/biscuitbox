@@ -1,0 +1,143 @@
+/*
+ * TEMPORARY TEST UI STYLES
+ * ------------------------
+ * This stylesheet is a disposable harness look only.
+ * It is NOT a BiscuitBox skin, NOT an Unchartable pack consumer, and must not
+ * be treated as a competing skin contract or production visual language.
+ */
+
+:root {
+  color-scheme: light;
+  --bb-temp-ink: #1a1a1a;
+  --bb-temp-muted: #444;
+  --bb-temp-paper: #f7f3e8;
+  --bb-temp-warn: #7a3e00;
+  --bb-temp-warn-bg: #ffe08a;
+  --bb-temp-border: #222;
+  --bb-temp-panel: #fffdf7;
+  --bb-temp-accent: #0b5fff;
+  font-family: "IBM Plex Mono", "Courier New", monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--bb-temp-ink);
+  background:
+    repeating-linear-gradient(
+      -12deg,
+      transparent,
+      transparent 11px,
+      rgb(0 0 0 / 3%) 11px,
+      rgb(0 0 0 / 3%) 12px
+    ),
+    linear-gradient(160deg, #efe7d4 0%, var(--bb-temp-paper) 45%, #e4ecf5 100%);
+}
+
+.bb-temp-banner {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  padding: 0.75rem 1rem;
+  background: var(--bb-temp-warn-bg);
+  color: var(--bb-temp-warn);
+  border-bottom: 3px dashed var(--bb-temp-border);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.bb-temp-shell {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+  display: grid;
+  gap: 1.25rem;
+}
+
+.bb-temp-shell h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+.bb-temp-shell .bb-temp-lead {
+  margin: 0;
+  color: var(--bb-temp-muted);
+  max-width: 42rem;
+  line-height: 1.45;
+}
+
+.bb-temp-layout {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 800px) {
+  .bb-temp-layout {
+    grid-template-columns: 220px 1fr;
+    align-items: start;
+  }
+}
+
+.bb-temp-panel {
+  border: 2px solid var(--bb-temp-border);
+  background: var(--bb-temp-panel);
+  padding: 1rem;
+}
+
+.bb-temp-panel h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+  text-transform: uppercase;
+}
+
+.bb-temp-launcher {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.bb-temp-launcher button {
+  appearance: none;
+  border: 2px solid var(--bb-temp-border);
+  background: white;
+  color: var(--bb-temp-ink);
+  font: inherit;
+  padding: 0.6rem 0.75rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.bb-temp-launcher button:hover,
+.bb-temp-launcher button:focus-visible {
+  outline: 2px solid var(--bb-temp-accent);
+  outline-offset: 2px;
+}
+
+.bb-temp-launcher button[aria-pressed="true"] {
+  background: #dbe7ff;
+}
+
+.bb-temp-activity {
+  min-height: 8rem;
+  border: 2px dashed var(--bb-temp-border);
+  padding: 0.75rem;
+  background: #fafafa;
+  white-space: pre-wrap;
+  font-size: 0.9rem;
+}
+
+.bb-temp-biscuit .bb-temp-note {
+  color: var(--bb-temp-warn);
+  font-weight: 600;
+}
+
+.bb-temp-footnote {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--bb-temp-muted);
+}
