@@ -18,6 +18,16 @@ The activity window is front and center, not a spinner or an incidental progress
 
 Desktop commands (open an app), app commands (change a prompt), and cross-app commands (send an image to another app) are distinct. Route by explicit target or well-defined active-app context; surface ambiguity instead of silently dispatching to the wrong app.
 
+## Upstream UI blocker: Unchartable SVG Skin Pack
+
+The production desktop and Biscuit UI depend on a concrete, agreed SVG Skin Pack specification from [Unchartable issue #12](https://github.com/rl337/unchartable/issues/12), coordinated with June. Treat this as a blocking dependency for implementing and accepting the skinned UI, not an optional cosmetic enhancement.
+
+Consume portable, declarative skin assets in equivalent ZIP archive and unpacked-directory forms, including HTTP-hosted directories. Use the agreed manifest, named SVG symbols, fit/nine-slice semantics, tokens, states, content insets and fallback rules. Do not invent a separate BiscuitBox skin format or duplicate Unchartable artwork. The host owns layout, interaction, accessibility and application behavior; the skin owns appearance.
+
+Before committing to the production UI, obtain the concrete versioned specification and a conforming reference pack covering the BiscuitBox desktop and first chatbot profile. Validate browser consumption, resizing, independent window states, streaming activity presentation and skin swapping. Coordinate any missing capabilities upstream. The full June requirements document was not accessible during the initial review; resolve that contract before freezing integration details.
+
+The command buses, session coordination, model acquisition, Spiro adapter, and headless or explicitly temporary test harnesses can proceed independently. Temporary test UI is not the production skin implementation and must not introduce a competing skin contract.
+
 ## Duplex interaction
 
 Keep the main UI thread responsive. Use asynchronous workers and message passing for expensive processing. The command channel must remain available while work is running, including when inference is slow.
