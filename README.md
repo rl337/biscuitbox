@@ -81,15 +81,19 @@ Multiple Biscuits in one logical desktop should be able to use the same loaded m
 
 ## First Biscuit: Chatbot
 
-The first real application is a simple local chatbot, inspired by the existing Spiro chatbot demonstration and its [text completion story](https://github.com/rl337/spiro/blob/main/docs/stories/010-llm-text-completions.md). Keep the initial application text-to-text; image, audio and video creation are later Biscuits.
+The first real application is a simple local chatbot. Use the existing [Spiro browser chatbot (`web/qwen`)](https://github.com/rl337/spiro/tree/main/web/qwen) as the primary implementation reference, with its [README and validation instructions](https://github.com/rl337/spiro/blob/main/web/qwen/README.md). The [native text completion story](https://github.com/rl337/spiro/blob/main/docs/stories/010-llm-text-completions.md) is secondary background. Keep the initial application text-to-text; image, audio and video creation are later Biscuits.
 
 - Provide a conversation view, text composer, send/stop controls, model selection and a visible activity window. Own conversation history in the Biscuit and use Spiro's supported session/completion interface through the adapter.
-- Start with a supported small public model (approximately 2B parameters or smaller). Demonstrate anonymous acquisition, local-file selection, cached reuse, loading, streaming output where the runtime supports it, cancellation and explicit errors. Validate browser compatibility rather than assuming the existing native GGUF example works in WebAssembly.
+- Start with a supported small public model (approximately 2B parameters or smaller). Demonstrate anonymous acquisition, local-file selection, cached reuse, loading, streaming output where the runtime supports it, cancellation and explicit errors. Start by reproducing the existing browser demo with its tested Qwen3 0.6B Q8_0 fixture before extending acquisition and session management. The reference also reports a manual text-chat check with Qwen3-VL-2B-Instruct Q4_K_M.
 - While a response is generating, the composer and command bus remain responsive. Permit users to queue a follow-up or stop generation; do not silently mutate the active prompt. Serialize dependent chat turns and associate each response with its originating command.
 - Mirror the conversation, activity and queue across same-origin tabs without duplicate inference. Voice control can use the shared desktop service when ready; it is not required for the initial text-only vertical slice.
 - Alice owns the simple first-use experience, Wayne the demonstrable local inference lifecycle, and Fangore the integration contract. Use BB-001, BB-002, BB-003, BB-006, BB-009 and BB-010 as starting acceptance stories.
 
-The Spiro draft social post is an intended UX reference; inspect it when available before choosing visual details. The documented Spiro CLI is the verified functional reference, not a prescribed browser UI.
+### Existing browser baseline versus new work
+
+Spiro's browser demo already uses the browser File API, pinned `@wllama/wllama@4.0.0` and llama.cpp WASM on CPU, with local GGUF selection, streaming replies, reset retaining the loaded model, unload and offline chat after loading. Chromium is the validated browser; ordinary static hosting uses one CPU thread and cross-origin-isolated hosting can use four. WebGPU is explicitly unsupported in this demo. This executor is separate from Spiro's Rust ONNX/WASM path. Its existing Playwright tests and opt-in real-model fixture are useful starting points.
+
+The demo has one active conversation, replays history with `cache_prompt: false`, limits history, does not persist model files or transcripts, and does not expose split-file selection. Do not interpret reset with retained weights as proof of concurrent isolated contexts, persistent KV-cache reuse or batching. BiscuitBox must extend the baseline with its shared adapter, download/authentication and cache services, independent Biscuit sessions, command buses, responsive activity view and multi-tab coordination. First prove two independent chats sharing one resident model with serial reuse if necessary; then demonstrate real concurrent or batched inference through Spiro with instrumentation. Record missing runtime capabilities upstream rather than duplicating inference scheduling in BiscuitBox. The draft social post remains an optional visual reference, not a prerequisite.
 
 ## First prototype
 
