@@ -31,6 +31,9 @@ let instances = {};
 /** @type {SVGSVGElement | null} */
 let stage = null;
 
+/** Monotonic mount generation — stale overlapping mounts must no-op. */
+let mountGeneration = 0;
+
 export { SkinPackError };
 
 export function packBase(id = DEFAULT_PACK) {
@@ -62,6 +65,12 @@ function clearInstances() {
   instances = {};
 }
 
+function clearPackDefs(svg) {
+  for (const defs of [...svg.querySelectorAll("defs[id^='skin-pack-']")]) {
+    defs.remove();
+  }
+}
+
 function applyTokens(root, tokens) {
   if (!root || !tokens) return;
   const style = root.style;
@@ -73,24 +82,36 @@ function applyTokens(root, tokens) {
   style.setProperty("--bb-edge-live", tokens.edge_live);
 }
 
+function resetToggleFlags(svg) {
+  // Remount always paints default window size + button normal state.
+  svg.dataset.wide = "0";
+  svg.dataset.pressed = "0";
+}
+
 /**
  * Paint biscuitbox-desktop chrome (window + button + launcher) via Loader JS.
+ *
+ * Overlapping calls are generation-gated: only the latest mount applies.
+ * Prior chrome stays until a newer load succeeds (failed/stale loads do not
+ * clear the stage).
+ *
  * @param {SVGSVGElement} svg
  * @param {string} packId
+ * @returns {Promise<{ pack: object, instances: object } | null>}
+ *   `null` when this call was superseded by a newer mount.
  */
 export async function mountChrome(svg, packId = DEFAULT_PACK) {
   if (!svg) {
     throw new SkinPackError("mountChrome requires an SVG root");
   }
   stage = svg;
-  clearInstances();
-  // Drop prior pack defs so a swap does not accumulate duplicate symbol ids.
-  for (const defs of [...svg.querySelectorAll("defs[id^='skin-pack-']")]) {
-    defs.remove();
-  }
+  const generation = ++mountGeneration;
 
   const pack = await loadSkinPack(packId);
-  applyTokens(document.documentElement, pack.manifest.tokens);
+  // Ignore superseded mounts; leave prior chrome until a newer load applies.
+  if (generation !== mountGeneration) {
+    return null;
+  }
 
   const chrome = pack.manifest.families?.chrome || {};
   if (!chrome.window || !chrome.button) {
@@ -104,6 +125,13 @@ export async function mountChrome(svg, packId = DEFAULT_PACK) {
       `Profile biscuitbox-desktop-v1 requires chrome.launcher (pack ${packId})`,
     );
   }
+
+  // Clear + instantiate synchronously after the await so overlapping mounts
+  // cannot stack defs/instances (JS is single-threaded between awaits).
+  clearInstances();
+  clearPackDefs(svg);
+  resetToggleFlags(svg);
+  applyTokens(document.documentElement, pack.manifest.tokens);
 
   const win = createInstance(svg, pack, "chrome", "window", {
     width: 480,
@@ -166,7 +194,9 @@ async function boot() {
   if (!svg || !status || !packSelect) return;
 
   try {
-    const { pack } = await mountChrome(svg, packSelect.value || DEFAULT_PACK);
+    const result = await mountChrome(svg, packSelect.value || DEFAULT_PACK);
+    if (!result) return;
+    const { pack } = result;
     status.textContent = `Loaded ${pack.manifest.id} (${pack.manifest.profile}) via Loader JS`;
     status.dataset.ok = "1";
   } catch (err) {
@@ -176,11 +206,16 @@ async function boot() {
   }
 
   packSelect.addEventListener("change", async () => {
+    const requested = packSelect.value;
     try {
-      const { pack } = await swapSkin(packSelect.value);
+      const result = await swapSkin(requested);
+      // Ignore stale completions after a newer selection.
+      if (!result || packSelect.value !== requested) return;
+      const { pack } = result;
       status.textContent = `Swapped to ${pack.manifest.id} (${pack.manifest.profile})`;
       status.dataset.ok = "1";
     } catch (err) {
+      if (packSelect.value !== requested) return;
       status.textContent = err instanceof Error ? err.message : String(err);
       status.dataset.ok = "0";
     }
