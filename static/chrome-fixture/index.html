@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BiscuitBox chrome fixture — SVG Skin Pack v1</title>
+    <style>
+      :root {
+        --bb-surface: #ececec;
+        --bb-ink: #252525;
+        --bb-accent: #2279dc;
+        --bb-selected: #2279dc;
+        --bb-edge-idle: #858585;
+        --bb-edge-live: #2279dc;
+        color-scheme: light;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+        color: var(--bb-ink);
+        background:
+          radial-gradient(1200px 600px at 10% -10%, #d7e8ff 0%, transparent 55%),
+          radial-gradient(900px 500px at 100% 0%, #f2f2f2 0%, transparent 50%),
+          linear-gradient(180deg, #f7f7f7 0%, var(--bb-surface) 100%);
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem 1.25rem;
+        align-items: center;
+        padding: 1rem 1.25rem;
+        border-bottom: 1px solid color-mix(in srgb, var(--bb-edge-idle) 45%, transparent);
+        background: color-mix(in srgb, #fff 70%, transparent);
+        backdrop-filter: blur(6px);
+      }
+      h1 {
+        margin: 0;
+        font-size: 1.05rem;
+        font-weight: 650;
+        letter-spacing: 0.01em;
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-left: auto;
+      }
+      label {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-size: 0.9rem;
+      }
+      select,
+      button {
+        font: inherit;
+        border: 1px solid var(--bb-edge-idle);
+        background: #fff;
+        color: var(--bb-ink);
+        border-radius: 6px;
+        padding: 0.35rem 0.7rem;
+        cursor: pointer;
+      }
+      button:hover,
+      select:hover {
+        border-color: var(--bb-accent);
+      }
+      main {
+        padding: 1rem 1.25rem 2rem;
+      }
+      #status {
+        margin: 0 0 0.75rem;
+        font-size: 0.92rem;
+      }
+      #status[data-ok="0"] {
+        color: #a11919;
+      }
+      #desktop-stage {
+        width: min(100%, 760px);
+        height: auto;
+        display: block;
+        background: color-mix(in srgb, #fff 55%, transparent);
+        border: 1px dashed color-mix(in srgb, var(--bb-edge-idle) 55%, transparent);
+      }
+      .note {
+        max-width: 48rem;
+        margin-top: 1rem;
+        font-size: 0.85rem;
+        line-height: 1.45;
+        color: color-mix(in srgb, var(--bb-ink) 75%, #666);
+      }
+    </style>
+  </head>
+  <body data-skin-contract="svg-skin-pack/v1">
+    <header>
+      <h1>BiscuitBox chrome fixture</h1>
+      <div class="controls">
+        <label>
+          Pack
+          <select id="pack-select" aria-label="Skin pack">
+            <option value="biscuitbox-desktop" selected>biscuitbox-desktop</option>
+            <option value="aqua">aqua (chrome-basic)</option>
+            <option value="neutral">neutral (chrome-basic)</option>
+          </select>
+        </label>
+        <button type="button" id="resize-window">Resize window</button>
+        <button type="button" id="press-button">Toggle button state</button>
+      </div>
+    </header>
+    <main>
+      <p id="status">Loading Unchartable Loader JS…</p>
+      <svg
+        id="desktop-stage"
+        viewBox="0 0 760 460"
+        role="img"
+        aria-label="Desktop chrome rendered from an SVG Skin Pack"
+      ></svg>
+      <p class="note">
+        Appearance comes only from Unchartable SVG Skin Pack v1 via Loader JS.
+        Default pack profile is <code>biscuitbox-desktop-v1</code>
+        (window + button + launcher). Aqua/neutral are <code>chrome-basic</code>
+        packs (window + button) for skin-swap checks — launcher mounts only when
+        the pack provides it. Serve <code>static/</code> over HTTP to load packs
+        as directories.
+      </p>
+    </main>
+    <script type="module" src="./desktop.js"></script>
+  </body>
+</html>

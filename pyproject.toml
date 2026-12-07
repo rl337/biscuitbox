@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "biscuitbox"
+version = "0.1.0"
+description = "Browser-native voice-driven application host (Biscuits) for local multimodal work"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [
+  { name = "Richard Lee", email = "rlee@tokyo3.com" },
+]
+license = { text = "MIT" }
+dependencies = []
+
+[project.optional-dependencies]
+skins = [
+  # SVG Skin Pack v1 (unchartable#13) — pin until Unchartable cuts a 0.4.x release.
+  "unchartable @ git+https://github.com/rl337/unchartable.git@d082e81fa2fd755748da880b11d6d2398ca08892",
+]
+dev = [
+  "pytest>=8.2",
+  "ruff>=0.5",
+  "biscuitbox[skins]",
+]
+
+[project.urls]
+Homepage = "https://github.com/rl337/biscuitbox"
+Repository = "https://github.com/rl337/biscuitbox"
+Issues = "https://github.com/rl337/biscuitbox/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+biscuitbox = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
