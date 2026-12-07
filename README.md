@@ -34,7 +34,7 @@ private BiscuitBox skin format.
 | Loader JS | `static/svg-skin-pack/loader.js` |
 | Chrome fixture | `static/chrome-fixture/` |
 
-Pin: Unchartable `d082e81fa2fd755748da880b11d6d2398ca08892` via `biscuitbox[skins]`.
+Pin: Unchartable `a5075cf3bdbfb964f7e375be703bdd21d5d2b613` via `biscuitbox[skins]`.
 
 ```bash
 pip install -e '.[skins]'          # Python >= 3.11

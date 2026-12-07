@@ -9,7 +9,6 @@ from pathlib import Path
 import pytest
 
 from biscuitbox.skins import UNCHARTABLE_PIN, loader_root, skins_root
-from biscuitbox.skins.sync import PACK_IDS
 
 STATIC = Path(__file__).resolve().parents[1] / "static"
 FIXTURE = STATIC / "chrome-fixture"
@@ -61,7 +60,7 @@ def test_vendored_js_loader_present() -> None:
 def test_chrome_fixture_uses_loader_only() -> None:
     desktop = (FIXTURE / "desktop.js").read_text(encoding="utf-8")
     assert 'from "../svg-skin-pack/loader.js"' in desktop
-    assert "loadPack" in desktop
+    assert "SkinRegistry" in desktop
     assert "createInstance" in desktop
     assert "data-skin-contract" not in desktop or "svg-skin-pack/v1" in (
         FIXTURE / "index.html"
@@ -85,7 +84,8 @@ def test_validate_vendored_packs_with_unchartable() -> None:
     pytest.importorskip("unchartable")
     from unchartable.skin_pack import validate_skin_pack
 
-    for pack_id in PACK_IDS:
+    catalogue = json.loads((skins_root() / 'skins.json').read_text())
+    for pack_id in (entry['id'] for entry in catalogue['skins']):
         validate_skin_pack(skins_root() / pack_id)
 
 
@@ -120,3 +120,4 @@ def test_python_loader_refuses_nonconformant_pack(tmp_path: Path) -> None:
     )
     with pytest.raises(SkinPackError):
         load_skin_pack(bad)
+

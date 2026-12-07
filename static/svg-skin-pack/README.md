@@ -20,3 +20,10 @@ windowChrome.resize(800, 600);
 - Non-conformant packs throw `SkinPackError` and must not be used.
 
 Normative requirements: `docs/requirements/svg-skin-pack.md`.
+
+
+The installed wheel now supplies loader.js, widgets.js and registry.js together.
+SkinRegistry discovers ../skins/skins.json automatically. Extra searchUrls
+register independently hosted skin catalogues; local files require explicit
+user-selected File/Directory handles. Python sync copies every entry in the
+installed catalogue, including the recreated OS and Socials appearance packs.

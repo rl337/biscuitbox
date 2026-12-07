@@ -2,11 +2,11 @@
 
 **Normative SoT is Unchartable**, not this document.
 
-- Spec: [Unchartable `docs/requirements/svg-skin-pack.md`](https://github.com/rl337/unchartable/blob/d082e81fa2fd755748da880b11d6d2398ca08892/docs/requirements/svg-skin-pack.md)
+- Spec: [Unchartable `docs/requirements/svg-skin-pack.md`](https://github.com/rl337/unchartable/blob/a5075cf3bdbfb964f7e375be703bdd21d5d2b613/docs/requirements/svg-skin-pack.md)
   (SKIN-01…SKIN-11)
 - Issue / delivery: [unchartable#12](https://github.com/rl337/unchartable/issues/12),
   [PR #13](https://github.com/rl337/unchartable/pull/13) (merged)
-- BiscuitBox pin: Unchartable `d082e81fa2fd755748da880b11d6d2398ca08892` via
+- BiscuitBox pin: Unchartable `a5075cf3bdbfb964f7e375be703bdd21d5d2b613` via
   `biscuitbox[skins]` (`UNCHARTABLE_PIN`)
 
 ## BiscuitBox role
