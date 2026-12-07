@@ -11,16 +11,15 @@
 import {
   SkinPackError,
   createInstance,
-  loadPack,
+  SkinRegistry,
 } from "../svg-skin-pack/loader.js";
 
-const PACK_BASES = {
-  "biscuitbox-desktop": "../skins/biscuitbox-desktop/",
-  aqua: "../skins/aqua/",
-  neutral: "../skins/neutral/",
-};
+const registry = new SkinRegistry();
+export const discoverSkins = () => registry.discover();
+// Hosts can add their own HTTP catalogue roots without changing loader code.
+export function setSkinSearchUrls(urls) {registry.searchUrls = [...urls];packCache.clear();}
 
-const DEFAULT_PACK = "biscuitbox-desktop";
+const DEFAULT_PACK = "studio-digital";
 
 /** @type {Map<string, Promise<object>>} */
 const packCache = new Map();
@@ -36,17 +35,9 @@ let mountGeneration = 0;
 
 export { SkinPackError };
 
-export function packBase(id = DEFAULT_PACK) {
-  const base = PACK_BASES[id];
-  if (!base) {
-    throw new SkinPackError(`Unknown pack id: ${id}`);
-  }
-  return base;
-}
-
 export async function loadSkinPack(id = DEFAULT_PACK) {
   if (!packCache.has(id)) {
-    const promise = loadPack(packBase(id)).catch((err) => {
+    const promise = registry.load(id).catch((err) => {
       packCache.delete(id);
       throw err;
     });
@@ -146,6 +137,8 @@ export async function mountChrome(svg, packId = DEFAULT_PACK) {
   });
   btn.element.setAttribute("transform", "translate(72 280)");
   instances.button = btn;
+  const toggle = document.getElementById("press-button");
+  if (toggle) toggle.disabled = !pack.manifest.states?.chrome?.pressed;
 
   // Launcher is required for biscuitbox-desktop-v1; optional on chrome-basic swaps.
   if (chrome.launcher) {
@@ -194,6 +187,8 @@ async function boot() {
   if (!svg || !status || !packSelect) return;
 
   try {
+    const choices=await discoverSkins();
+    packSelect.replaceChildren(...choices.filter(s=>s.profile==='desktop-instruments-v1'||s.profile==='biscuitbox-desktop-v1'||s.profile==='chrome-basic').map(s=>{const option=document.createElement('option');option.value=s.id;option.textContent=s.id;option.selected=s.id===DEFAULT_PACK;return option;}));
     const result = await mountChrome(svg, packSelect.value || DEFAULT_PACK);
     if (!result) return;
     const { pack } = result;
@@ -248,3 +243,4 @@ if (typeof document !== "undefined") {
     void boot();
   }
 }
+

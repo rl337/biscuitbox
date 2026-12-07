@@ -9,15 +9,13 @@ from __future__ import annotations
 
 import argparse
 import shutil
-import urllib.request
 from pathlib import Path
 
-UNCHARTABLE_PIN = "d082e81fa2fd755748da880b11d6d2398ca08892"
-UNCHARTABLE_RAW = f"https://raw.githubusercontent.com/rl337/unchartable/{UNCHARTABLE_PIN}"
+UNCHARTABLE_PIN = "a5075cf3bdbfb964f7e375be703bdd21d5d2b613"
 
 # biscuitbox-desktop-v1 profile + chrome-basic packs for skin swap fixtures.
-PACK_IDS = ("biscuitbox-desktop", "aqua", "neutral")
-LOADER_FILES = ("loader.js", "README.md")
+# The installed catalogue owns the pack list; no private duplicate registry.
+LOADER_FILES = ("loader.js", "widgets.js", "registry.js")
 
 
 def repo_root() -> Path:
@@ -42,9 +40,8 @@ def sync_skin_packs(*, validate: bool = True) -> dict[str, Path]:
 
     Requires ``unchartable`` installed at a revision that includes SVG Skin
     Pack v1 (BiscuitBox pins ``UNCHARTABLE_PIN`` / PR #13). Packs come from the
-    installed package; the JS loader is taken from an editable checkout when
-    present, otherwise fetched from GitHub raw at ``UNCHARTABLE_PIN`` (wheels
-    do not currently install ``js/``).
+    installed package, including the matching packaged JS runtime. No network
+    request or independently pinned raw loader is used.
     """
     try:
         from unchartable.skin_pack import validate_skin_pack
@@ -59,7 +56,11 @@ def sync_skin_packs(*, validate: bool = True) -> dict[str, Path]:
     written: dict[str, Path] = {}
     out_skins = skins_root()
     out_skins.mkdir(parents=True, exist_ok=True)
-    for pack_id in PACK_IDS:
+    from unchartable import SkinRegistry
+
+    registry = SkinRegistry()
+    for entry in registry.discover():
+        pack_id = entry.id
         src = packaged_skin_pack_root(pack_id)
         dest = out_skins / pack_id
         if dest.exists():
@@ -69,51 +70,22 @@ def sync_skin_packs(*, validate: bool = True) -> dict[str, Path]:
             validate_skin_pack(dest)
         written[pack_id] = dest
 
+    shutil.copyfile(registry.bundled_root() / "skins.json", out_skins / "skins.json")
     dest_loader = loader_root()
     dest_loader.mkdir(parents=True, exist_ok=True)
-    local_loader = _resolve_js_loader_dir()
+    from unchartable import browser_loader_root
+
+    local_loader = browser_loader_root()
     for name in LOADER_FILES:
         dest_file = dest_loader / name
-        if local_loader is not None and (local_loader / name).is_file():
-            shutil.copy2(local_loader / name, dest_file)
-        else:
-            _fetch_loader_file(name, dest_file)
+        shutil.copy2(local_loader / name, dest_file)
         written[f"loader:{name}"] = dest_file
     return written
 
 
-def _resolve_js_loader_dir() -> Path | None:
-    """Locate ``js/svg-skin-pack`` next to an editable Unchartable checkout."""
-    import unchartable
-
-    pkg = Path(unchartable.__file__).resolve().parent
-    candidates = [
-        pkg.parents[2] / "js" / "svg-skin-pack",  # editable / src layout
-        pkg.parents[1] / "js" / "svg-skin-pack",
-        pkg / "data" / "js" / "svg-skin-pack",
-    ]
-    for path in candidates:
-        if (path / "loader.js").is_file():
-            return path
-    return None
-
-
-def _fetch_loader_file(name: str, dest: Path) -> None:
-    url = f"{UNCHARTABLE_RAW}/js/svg-skin-pack/{name}"
-    try:
-        with urllib.request.urlopen(url, timeout=30) as resp:  # noqa: S310
-            dest.write_bytes(resp.read())
-    except OSError as exc:  # pragma: no cover - network dependent
-        raise RuntimeError(
-            f"Could not fetch Unchartable JS loader {name} from {url}"
-        ) from exc
-
-
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description=(
-            "Sync Unchartable SVG Skin Pack v1 assets into BiscuitBox static/"
-        )
+        description=("Sync Unchartable SVG Skin Pack v1 assets into BiscuitBox static/")
     )
     parser.add_argument(
         "--no-validate",
