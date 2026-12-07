@@ -18,15 +18,37 @@ The activity window is front and center, not a spinner or an incidental progress
 
 Desktop commands (open an app), app commands (change a prompt), and cross-app commands (send an image to another app) are distinct. Route by explicit target or well-defined active-app context; surface ambiguity instead of silently dispatching to the wrong app.
 
-## Upstream UI blocker: Unchartable SVG Skin Pack
+## Desktop chrome: Unchartable SVG Skin Pack v1
 
-The production desktop and Biscuit UI depend on a concrete, agreed SVG Skin Pack specification from [Unchartable issue #12](https://github.com/rl337/unchartable/issues/12), coordinated with June. Treat this as a blocking dependency for implementing and accepting the skinned UI, not an optional cosmetic enhancement.
+Production desktop appearance uses Unchartable’s **SVG Skin Pack v1** only
+([issue #12](https://github.com/rl337/unchartable/issues/12),
+[PR #13](https://github.com/rl337/unchartable/pull/13)). Unchartable owns the
+normative schema and conformance validator; BiscuitBox consumes packs through
+Loader JS (browser) and Loader Python (sync/validate). Do **not** invent a
+private BiscuitBox skin format.
 
-Consume portable, declarative skin assets in equivalent ZIP archive and unpacked-directory forms, including HTTP-hosted directories. Use the agreed manifest, named SVG symbols, fit/nine-slice semantics, tokens, states, content insets and fallback rules. Do not invent a separate BiscuitBox skin format or duplicate Unchartable artwork. The host owns layout, interaction, accessibility and application behavior; the skin owns appearance.
+| Asset | Location |
+|-------|----------|
+| Consumer note | [`docs/requirements/svg-skin-pack.md`](docs/requirements/svg-skin-pack.md) |
+| Vendored packs | `static/skins/biscuitbox-desktop`, `aqua`, `neutral` |
+| Loader JS | `static/svg-skin-pack/loader.js` |
+| Chrome fixture | `static/chrome-fixture/` |
 
-Before committing to the production UI, obtain the concrete versioned specification and a conforming reference pack covering the BiscuitBox desktop and first chatbot profile. Validate browser consumption, resizing, independent window states, streaming activity presentation and skin swapping. Coordinate any missing capabilities upstream. The full June requirements document was not accessible during the initial review; resolve that contract before freezing integration details.
+Pin: Unchartable `d082e81fa2fd755748da880b11d6d2398ca08892` via `biscuitbox[skins]`.
 
-The command buses, session coordination, model acquisition, Spiro adapter, and headless or explicitly temporary test harnesses can proceed independently. Temporary test UI is not the production skin implementation and must not introduce a competing skin contract.
+```bash
+pip install -e '.[skins]'          # Python >= 3.11
+python -m biscuitbox.skins         # re-sync + validate from the pin
+./run_checks.sh
+python3 -m http.server 8765 --directory static
+# open http://127.0.0.1:8765/chrome-fixture/
+```
+
+Default profile is `biscuitbox-desktop-v1` (window + button + launcher).
+Aqua/neutral are `chrome-basic` packs for skin-swap checks. Non-conformant
+packs are refused (fail-fast). Host owns layout, interaction, and a11y; the
+skin owns appearance. Remaining chrome symbols beyond the minimum profile are
+tracked upstream.
 
 ## Duplex interaction
 
